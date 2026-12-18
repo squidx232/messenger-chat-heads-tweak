@@ -59,6 +59,15 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.2.1",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- **Live Mode keyboard fix**: clears `deactivationReasons`, sets `underLock = NO`, sets `hostingPriority = 1000`, and transfers keyboard focus via `SBMainWorkspace.keyboardFocusController` (with simultaneous tap-to-focus)\n- **Compact Live header**: sets `safeAreaInsetsPortrait = UIEdgeInsetsZero` so Messenger fits cleanly inside the floating card\n- **Real avatar capture**: snapshots & persists the contact's actual profile photo from the Live Messenger header so both the floating bubble and Quick mode show it"
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.2.0",
           "useBoldText": true
         },

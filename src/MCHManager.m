@@ -823,6 +823,16 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
     self.overlayWindow.hidden = YES;
 }
 
+- (void)updateAvatar:(UIImage *)avatar forThread:(MCHThreadItem *)thread {
+    if (!avatar || !thread) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        thread.avatar = avatar;
+        thread.hasRealAvatar = YES;
+        [self saveHistory];
+        [self.overlayWindow reloadHeadsAnimated:NO];
+    });
+}
+
 - (void)spawnTestThread {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self ensureWindow];

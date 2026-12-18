@@ -38,6 +38,7 @@
 - (void)dismissThread:(MCHThreadItem *)thread;
 - (void)dismissAllThreads;
 - (void)spawnTestThread;
+- (void)updateAvatar:(UIImage *)avatar forThread:(MCHThreadItem *)thread;
 
 - (UIImage *)fallbackAvatarForName:(NSString *)name;
 

@@ -336,6 +336,9 @@
         self.chatPanel.onModeChanged = ^(BOOL liveMode) {
             [weakSelf layoutChatPanel];
         };
+        self.chatPanel.onAvatarCaptured = ^(MCHThreadItem *thread, UIImage *avatar) {
+            [[MCHManager sharedManager] updateAvatar:avatar forThread:thread];
+        };
         [self.view addSubview:self.chatPanel];
     }
     self.chatPanel.hidden = NO;

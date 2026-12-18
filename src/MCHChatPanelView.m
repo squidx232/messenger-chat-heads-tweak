@@ -104,6 +104,15 @@
     _sceneHost = [[MCHSceneHostView alloc] initWithFrame:CGRectMake(0, 54, width, height - 54)];
     _sceneHost.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _sceneHost.hidden = YES;
+    __weak typeof(self) weakSelf = self;
+    _sceneHost.onAvatarCaptured = ^(UIImage *avatar) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (!strongSelf || !strongSelf.thread || !avatar) return;
+        strongSelf.headerAvatar.image = avatar;
+        if (strongSelf.onAvatarCaptured) {
+            strongSelf.onAvatarCaptured(strongSelf.thread, avatar);
+        }
+    };
     [content addSubview:_sceneHost];
 
     // Quick reply container
@@ -188,7 +197,8 @@
         self.sceneHost.hidden = NO;
         BOOL isTest = [self.thread.threadId isEqualToString:@"mch-test-thread"];
         [self.sceneHost startHostingBundleID:@"com.facebook.Messenger"
-                                     openURL:isTest ? nil : self.currentDeepLinkURL];
+                                     openURL:isTest ? nil : self.currentDeepLinkURL
+                                 needsAvatar:(!isTest && !self.thread.hasRealAvatar)];
     } else {
         [self.sceneHost stopHostingAndRestoreFullscreen:NO];
         [self.modeButton setTitle:@"Live" forState:UIControlStateNormal];
@@ -224,6 +234,9 @@
 }
 
 - (void)reloadMessages {
+    if (self.thread.avatar) {
+        self.headerAvatar.image = self.thread.avatar;
+    }
     [self.tableView reloadData];
     NSInteger count = self.thread.messages.count;
     if (count > 0) {

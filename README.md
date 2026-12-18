@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-4F46E5?style=flat-square" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/version-1.2.1-4F46E5?style=flat-square" alt="Version 1.2.1" />
   <img src="https://img.shields.io/badge/iOS-16.0--16.5.1%2B-0084FF?style=flat-square" alt="iOS 16" />
   <img src="https://img.shields.io/badge/Jailbreak-Dopamine%20Roothide-purple?style=flat-square" alt="Dopamine Roothide" />
   <img src="https://img.shields.io/badge/Arch-arm64%20%2F%20arm64e%20(NewABI)-black?style=flat-square" alt="arm64e NewABI" />
