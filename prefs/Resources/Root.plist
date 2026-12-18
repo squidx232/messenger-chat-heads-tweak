@@ -108,19 +108,15 @@
 			<key>cell</key>
 			<string>PSSliderCell</string>
 			<key>default</key>
-			<integer>5</integer>
+			<real>5.0</real>
 			<key>defaults</key>
 			<string>com.mch.messengerchatheads</string>
-			<key>isSegmented</key>
-			<true/>
 			<key>key</key>
 			<string>maxHeads</string>
 			<key>max</key>
-			<real>8</real>
+			<real>8.0</real>
 			<key>min</key>
-			<real>1</real>
-			<key>segmentCount</key>
-			<integer>7</integer>
+			<real>1.0</real>
 			<key>showValue</key>
 			<true/>
 			<key>PostNotification</key>

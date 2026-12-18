@@ -6,6 +6,8 @@
 	<string>English</string>
 	<key>CFBundleExecutable</key>
 	<string>MessengerChatHeadsPrefs</string>
+	<key>CFBundleName</key>
+	<string>MessengerChatHeadsPrefs</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.mch.messengerchatheadsprefs</string>
 	<key>CFBundleInfoDictionaryVersion</key>

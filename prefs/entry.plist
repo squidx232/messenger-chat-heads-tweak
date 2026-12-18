@@ -8,7 +8,7 @@
 		<string>MessengerChatHeadsPrefs</string>
 		<key>cell</key>
 		<string>PSLinkCell</string>
-		<key>detailControllerClass</key>
+		<key>detail</key>
 		<string>MCHRootListController</string>
 		<key>icon</key>
 		<string>icon.png</string>

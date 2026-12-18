@@ -1,6 +1,6 @@
 Package: com.mch.messengerchatheads
 Name: MessengerChatHeads
-Version: 1.0.4
+Version: 1.0.5
 Architecture: iphoneos-arm64e
 Description: Android-style floating Chat Heads for Facebook Messenger on iOS 16 (Dopamine Roothide). Includes edge-snapping bubbles, unread badges, drag-to-dismiss, and an inline quick-reply panel.
 Maintainer: squidx232 <squidx232@gmail.com>
