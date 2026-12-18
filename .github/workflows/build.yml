@@ -1,0 +1,36 @@
+name: Build Roothide DEB
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          brew install ldid dpkg
+
+      - name: Install roothide Theos & iOS 16.5 SDK
+        run: |
+          git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
+          mkdir -p "$HOME/theos/sdks"
+          curl -fsSL -L "https://github.com/theos/sdks/archive/refs/heads/master.tar.gz" | tar -xz --strip-components=1 -C "$HOME/theos/sdks"
+
+      - name: Build roothide .deb package
+        env:
+          THEOS: ${{ env.HOME }}/theos
+        run: |
+          make package FINALPACKAGE=1
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MessengerChatHeads-roothide-deb
+          path: packages/*.deb

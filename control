@@ -1,0 +1,9 @@
+Package: com.mch.messengerchatheads
+Name: MessengerChatHeads
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Description: Android-style floating Chat Heads for Facebook Messenger on iOS 16 (Dopamine Roothide).
+Maintainer: Developer
+Author: Developer
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, com.roothide.patcher | firmware (>= 16.0)

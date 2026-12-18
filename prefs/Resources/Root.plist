@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>items</key>
+	<array>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>General</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>enabled</string>
+			<key>label</key>
+			<string>Enable Chat Heads</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>snapToEdge</string>
+			<key>label</key>
+			<string>Snap Heads to Screen Edge</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>showUnreadBadge</string>
+			<key>label</key>
+			<string>Show Unread Count Badge</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>hapticFeedback</string>
+			<key>label</key>
+			<string>Haptic Feedback on Dismiss</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>suppressBannerWhenOpen</string>
+			<key>label</key>
+			<string>Hide Banner When Panel Open</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Appearance &amp; Limits</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<real>58.0</real>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>headSize</string>
+			<key>max</key>
+			<real>80.0</real>
+			<key>min</key>
+			<real>44.0</real>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>default</key>
+			<integer>5</integer>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>isSegmented</key>
+			<true/>
+			<key>key</key>
+			<string>maxHeads</string>
+			<key>max</key>
+			<real>8</real>
+			<key>min</key>
+			<real>1</real>
+			<key>segmentCount</key>
+			<integer>7</integer>
+			<key>showValue</key>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>footerText</key>
+			<string>MessengerChatHeads for iOS 16.5.1 (Dopamine Roothide).</string>
+		</dict>
+		<dict>
+			<key>action</key>
+			<string>sendTestChatHead</string>
+			<key>cell</key>
+			<string>PSButtonCell</string>
+			<key>label</key>
+			<string>Spawn Test Chat Head</string>
+		</dict>
+	</array>
+	<key>title</key>
+	<string>Messenger Chat Heads</string>
+</dict>
+</plist>
