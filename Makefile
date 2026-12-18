@@ -1,3 +1,4 @@
+THEOS_PACKAGE_SCHEME = roothide
 TARGET := iphone:clang:16.5:16.0
 ARCHS = arm64 arm64e
 
@@ -5,9 +6,9 @@ INSTALL_TARGET_PROCESSES = SpringBoard
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = MessengerChatHeads
+TWEAK_NAME = BubblePop
 
-MessengerChatHeads_FILES = \
+BubblePop_FILES = \
 	src/Tweak.x \
 	src/MCHManager.m \
 	src/MCHWindow.m \
@@ -15,8 +16,8 @@ MessengerChatHeads_FILES = \
 	src/MCHChatPanelView.m \
 	src/MCHPreferences.m
 
-MessengerChatHeads_CFLAGS = -fobjc-arc -Isrc -Wno-deprecated-declarations -Wno-error
-MessengerChatHeads_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore UserNotifications
+BubblePop_CFLAGS = -fobjc-arc -Isrc -Wno-deprecated-declarations -Wno-error
+BubblePop_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore UserNotifications
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 

@@ -322,7 +322,7 @@
         existing.unreadCount += 1;
 
         MCHMessageEntry *entry = [[MCHMessageEntry alloc] init];
-        entry.text = @"Hey! Chat Heads are working on iOS 16.5.1!";
+        entry.text = @"Hey! BubblePop is working on iOS 16.5.1!";
         entry.timestamp = [NSDate date];
         entry.isFromMe = NO;
         [existing.messages addObject:entry];

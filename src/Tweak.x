@@ -59,7 +59,7 @@ static void MCHTestHeadCallback(CFNotificationCenterRef center,
 %end
 
 %ctor {
-    NSLog(@"[MCH] MessengerChatHeads loaded in process: %@", [NSProcessInfo processInfo].processName);
+    NSLog(@"[MCH] BubblePop loaded in process: %@", [NSProcessInfo processInfo].processName);
     CFNotificationCenterAddObserver(
         CFNotificationCenterGetDarwinNotifyCenter(),
         NULL,

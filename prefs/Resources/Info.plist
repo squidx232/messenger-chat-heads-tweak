@@ -5,21 +5,21 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>MessengerChatHeadsPrefs</string>
+	<string>BubblePopPrefs</string>
 	<key>CFBundleName</key>
-	<string>MessengerChatHeadsPrefs</string>
+	<string>BubblePopPrefs</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.mch.messengerchatheadsprefs</string>
+	<string>com.squidx232.bubblepopprefs</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.3</string>
+	<string>1.1.0</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleVersion</key>
-	<string>1.0</string>
+	<string>1.1.0</string>
 	<key>NSPrincipalClass</key>
 	<string>MCHRootListController</string>
 </dict>

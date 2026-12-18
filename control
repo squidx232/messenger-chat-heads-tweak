@@ -1,8 +1,8 @@
 Package: com.mch.messengerchatheads
-Name: MessengerChatHeads
-Version: 1.0.5
+Name: BubblePop
+Version: 1.1.0
 Architecture: iphoneos-arm64e
-Description: Android-style floating Chat Heads for Facebook Messenger on iOS 16 (Dopamine Roothide). Includes edge-snapping bubbles, unread badges, drag-to-dismiss, and an inline quick-reply panel.
+Description: Float your Messenger chats anywhere on iOS 16 (Dopamine Roothide). BubblePop brings Android-style draggable chat head bubbles, unread badges, snap-to-edge physics, drag-to-dismiss, and a frosted quick-reply panel.
 Maintainer: squidx232 <squidx232@gmail.com>
 Author: squidx232
 Section: Tweaks

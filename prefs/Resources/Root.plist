@@ -126,7 +126,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>MessengerChatHeads for iOS 16.5.1 (Dopamine Roothide).</string>
+			<string>BubblePop v1.1.0 by squidx232 — iOS 16.5.1 (Dopamine Roothide).</string>
 		</dict>
 		<dict>
 			<key>action</key>
@@ -134,10 +134,10 @@
 			<key>cell</key>
 			<string>PSButtonCell</string>
 			<key>label</key>
-			<string>Spawn Test Chat Head</string>
+			<string>Spawn Test Bubble</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Messenger Chat Heads</string>
+	<string>BubblePop</string>
 </dict>
 </plist>
