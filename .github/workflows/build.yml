@@ -11,33 +11,20 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Linux build dependencies
+      - name: Install build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential fakeroot rsync curl perl git libxml2 libtinfo5 libz3-dev dpkg xz-utils python3
+          brew install ldid dpkg
 
-      - name: Cache Linux iOS toolchain
-        id: cache-toolchain
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/theos-toolchain
-          key: swift-5.8-ubuntu20.04-v2.3.0
-
-      - name: Install roothide Theos, Toolchain (LLVM 15 / NewABI) & SDK
+      - name: Install roothide Theos & iOS 16.5 SDK
         run: |
           git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
-          mkdir -p "$HOME/theos/toolchain" "$HOME/theos/sdks"
-          if [ ! -x "${{ runner.temp }}/theos-toolchain/linux/iphone/bin/clang" ]; then
-            mkdir -p "${{ runner.temp }}/theos-toolchain"
-            curl -fsSL -L "https://github.com/kabiroberai/swift-toolchain-linux/releases/download/v2.3.0/swift-5.8-ubuntu20.04.tar.xz" | tar -xJ -C "${{ runner.temp }}/theos-toolchain/"
-          fi
-          ln -sfn "${{ runner.temp }}/theos-toolchain/linux" "$HOME/theos/toolchain/linux"
+          mkdir -p "$HOME/theos/sdks"
           curl -fsSL -L "https://github.com/theos/sdks/archive/refs/heads/master.tar.gz" | tar -xz --strip-components=1 -C "$HOME/theos/sdks"
 
       - name: Build roothide .deb package
@@ -48,12 +35,13 @@ jobs:
       - name: Verify arm64e NewABI (0x80000002) and roothide links
         run: |
           python3 - <<'PY'
-          import glob, os, struct, subprocess, sys, tempfile
+          import glob, os, struct, subprocess, tempfile
 
           debs = glob.glob("packages/*.deb")
           assert debs, "No .deb produced"
           deb = debs[0]
           print("Inspecting:", deb)
+          print(subprocess.check_output(["dpkg-deb", "-c", deb]).decode())
 
           with tempfile.TemporaryDirectory() as tmp:
               subprocess.check_call(["dpkg-deb", "-x", deb, tmp])
@@ -87,7 +75,7 @@ jobs:
                               s = sd[pos+so:sd.find(b"\x00", pos+so, pos+csz)].decode()
                               loads.append(("ID" if cmd == 0xd else "LOAD", s))
                           pos += csz
-                      if i == 1:
+                      if (fsub & 0xff) == 2:
                           for kind, s in loads:
                               print(f"    {kind}: {s}")
                           if os.path.basename(path) == "BubblePop.dylib":
