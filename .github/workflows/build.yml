@@ -24,9 +24,8 @@ jobs:
           curl -fsSL -L "https://github.com/theos/sdks/archive/refs/heads/master.tar.gz" | tar -xz --strip-components=1 -C "$HOME/theos/sdks"
 
       - name: Build roothide .deb package
-        env:
-          THEOS: ${{ env.HOME }}/theos
         run: |
+          export THEOS="$HOME/theos"
           make package FINALPACKAGE=1 messages=yes
 
       - name: Upload .deb artifact
