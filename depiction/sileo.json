@@ -1,0 +1,90 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#0084FF",
+  "headerImage": "https://raw.githubusercontent.com/squidx232/messenger-chat-heads-tweak/main/assets/icon.png",
+  "tabs": [
+    {
+      "class": "DepictionStackView",
+      "tabname": "Details",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "MessengerChatHeads",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Bring **Android-style floating Chat Heads** for Facebook Messenger to **iOS 16** (built and tested for **Dopamine Roothide** on `arm64e`).\n\n### Features\n- **Floating Draggable Chat Heads:** Intercepts incoming Messenger notifications in `SpringBoard` and spawns circular avatar bubbles with unread count badges.\n- **Snap-to-Edge Physics:** Smooth spring animations snap heads to the left or right edge while respecting the notch and home indicator safe areas.\n- **Drag-to-Dismiss:** Drag any head to the bottom `✕` target with haptic feedback to dismiss it.\n- **Quick-Reply Chat Panel:** Tap a head to fan active threads into a top row and open a frosted-glass chat card with message history, inline reply, and an **Open** button to jump straight into Messenger.\n- **Customizable Settings:** Configure head size, max heads, edge snapping, unread badges, haptics, and test instantly with **Spawn Test Chat Head**."
+        },
+        {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 16,
+          "itemSize": "{180, 390}",
+          "screenshots": [
+            {
+              "accessibilityText": "Floating Chat Head on Home Screen",
+              "url": "https://raw.githubusercontent.com/squidx232/messenger-chat-heads-tweak/main/assets/screenshot-head.png"
+            },
+            {
+              "accessibilityText": "Expanded Quick-Reply Chat Panel",
+              "url": "https://raw.githubusercontent.com/squidx232/messenger-chat-heads-tweak/main/assets/screenshot-panel.png"
+            }
+          ]
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Developer",
+          "text": "squidx232"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Compatibility",
+          "text": "iOS 16.0 – 16.7+ (Dopamine Roothide / arm64e)"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Source Code on GitHub",
+          "action": "https://github.com/squidx232/messenger-chat-heads-tweak"
+        }
+      ]
+    },
+    {
+      "class": "DepictionStackView",
+      "tabname": "Changelog",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.4",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Added custom tweak icon for Sileo and Settings\n- Added Sileo native depiction & updated documentation\n- Set developer metadata to `squidx232`"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.3",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Added `Info.plist` to `MessengerChatHeadsPrefs.bundle` to fix Settings crash\n- Switched CI build pipeline to `ubuntu-22.04`"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.2",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Improved SpringBoard `UIWindowScene` selection for iOS 16\n- Raised overlay window level above active apps & banners"
+        }
+      ]
+    }
+  ]
+}
