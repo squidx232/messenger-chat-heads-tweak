@@ -59,6 +59,15 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.2.0",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- **NEW: Live Messenger Floating Window (`FBScene`)** — tap any chat head to open the real Messenger chat inside a floating card (unlimited replies, full history, real profile photos, stickers, voice notes, and E2EE chats!)\n- Added 1-tap **Live / Quick** toggle pill in the chat card header\n- Added **iOS Contacts** photo lookup for bubble avatars\n- Merged `bg-` background updates into the parent thread so they never overwrite replyable notifications\n- Added option to ignore non-message alerts (like Friend requests)\n- Replaced error bubble spam with a clean transient status pill in Quick mode"
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.1.1",
           "useBoldText": true
         },

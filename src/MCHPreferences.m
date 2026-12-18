@@ -30,7 +30,9 @@ NSString * const kMCHPrefsChangedNotification = @"com.mch.messengerchatheads/Rel
             @"suppressBannerWhenOpen": @NO,
             @"hapticFeedback": @YES,
             @"showUnreadBadge": @YES,
-            @"snapToEdge": @YES
+            @"snapToEdge": @YES,
+            @"openInLiveWindow": @YES,
+            @"ignoreNonMessageAlerts": @YES
         }];
         [self reload];
     }
@@ -69,6 +71,14 @@ NSString * const kMCHPrefsChangedNotification = @"com.mch.messengerchatheads/Rel
 
 - (BOOL)snapToEdge {
     return [self.defaults boolForKey:@"snapToEdge"];
+}
+
+- (BOOL)openInLiveWindow {
+    return [self.defaults boolForKey:@"openInLiveWindow"];
+}
+
+- (BOOL)ignoreNonMessageAlerts {
+    return [self.defaults boolForKey:@"ignoreNonMessageAlerts"];
 }
 
 @end

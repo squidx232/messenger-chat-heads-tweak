@@ -32,7 +32,8 @@
 
 - (void)sendReply:(NSString *)text
         forThread:(MCHThreadItem *)thread
-       completion:(void (^)(BOOL success))completion;
+       completion:(void (^)(BOOL success, NSString *errorMessage))completion;
+- (NSURL *)deepLinkURLForThread:(MCHThreadItem *)thread;
 - (void)openThreadInMessenger:(MCHThreadItem *)thread;
 - (void)dismissThread:(MCHThreadItem *)thread;
 - (void)dismissAllThreads;

@@ -13,6 +13,8 @@ extern NSString * const kMCHPrefsChangedNotification;
 @property (nonatomic, readonly) BOOL hapticFeedback;
 @property (nonatomic, readonly) BOOL showUnreadBadge;
 @property (nonatomic, readonly) BOOL snapToEdge;
+@property (nonatomic, readonly) BOOL openInLiveWindow;
+@property (nonatomic, readonly) BOOL ignoreNonMessageAlerts;
 
 + (instancetype)sharedPreferences;
 - (void)reload;

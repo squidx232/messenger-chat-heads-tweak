@@ -70,6 +70,34 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>openInLiveWindow</string>
+			<key>label</key>
+			<string>Open Live Messenger Window</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.mch.messengerchatheads</string>
+			<key>key</key>
+			<string>ignoreNonMessageAlerts</string>
+			<key>label</key>
+			<string>Ignore Friend Requests &amp; Alerts</string>
+			<key>PostNotification</key>
+			<string>com.mch.messengerchatheads/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
 			<false/>
 			<key>defaults</key>
 			<string>com.mch.messengerchatheads</string>
@@ -126,7 +154,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>BubblePop v1.1.1 by squidx232 — iOS 16.5.1 (Dopamine Roothide).</string>
+			<string>BubblePop v1.2.0 by squidx232 — iOS 16.5.1 (Dopamine Roothide).</string>
 		</dict>
 		<dict>
 			<key>action</key>

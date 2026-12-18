@@ -273,7 +273,10 @@
     [self.view bringSubviewToFront:self.backdropView];
 
     [self ensureChatPanel];
-    [self.chatPanel configureWithThread:thread];
+    BOOL useLive = [[MCHPreferences sharedPreferences] openInLiveWindow] &&
+                   ![thread.threadId isEqualToString:@"mch-test-thread"];
+    NSURL *deepLink = [[MCHManager sharedManager] deepLinkURLForThread:thread];
+    [self.chatPanel configureWithThread:thread liveMode:useLive deepLinkURL:deepLink];
     [self layoutChatPanel];
 
     self.chatPanel.alpha = 0.0;
@@ -293,6 +296,7 @@
     if ([MCHManager sharedManager].activeThreadId == nil) return;
     [MCHManager sharedManager].activeThreadId = nil;
     [self.view endEditing:YES];
+    [self.chatPanel teardownLiveHost:NO];
 
     for (MCHHeadView *hv in self.headViews.allValues) {
         hv.selectedState = NO;
@@ -323,7 +327,14 @@
             [[MCHManager sharedManager] openThreadInMessenger:thread];
         };
         self.chatPanel.onSendReply = ^(MCHThreadItem *thread, NSString *text) {
-            [[MCHManager sharedManager] sendReply:text forThread:thread completion:nil];
+            [[MCHManager sharedManager] sendReply:text forThread:thread completion:^(BOOL success, NSString *errorMessage) {
+                if (!success && errorMessage.length > 0) {
+                    [weakSelf.chatPanel showStatusBanner:errorMessage];
+                }
+            }];
+        };
+        self.chatPanel.onModeChanged = ^(BOOL liveMode) {
+            [weakSelf layoutChatPanel];
         };
         [self.view addSubview:self.chatPanel];
     }
@@ -337,7 +348,8 @@
     CGFloat topY = safe.top + 10.0 + headSize + 12.0;
     CGFloat bottomLimit = self.view.bounds.size.height - MAX(safe.bottom + 16.0, self.keyboardOverlap + 10.0);
     CGFloat maxHeight = MAX(220.0, bottomLimit - topY);
-    CGFloat panelHeight = MIN(420.0, maxHeight);
+    CGFloat desiredHeight = self.chatPanel.liveMode ? 540.0 : 420.0;
+    CGFloat panelHeight = MIN(desiredHeight, maxHeight);
     self.chatPanel.frame = CGRectMake(14.0, topY, self.view.bounds.size.width - 28.0, panelHeight);
 }
 
@@ -346,7 +358,9 @@
     if (!activeId || !self.chatPanel || self.chatPanel.hidden) return;
     for (MCHThreadItem *t in [MCHManager sharedManager].threads) {
         if ([t.threadId isEqualToString:activeId]) {
-            [self.chatPanel configureWithThread:t];
+            if (!self.chatPanel.liveMode) {
+                [self.chatPanel reloadMessages];
+            }
             break;
         }
     }

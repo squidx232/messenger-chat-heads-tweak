@@ -14,10 +14,11 @@ BubblePop_FILES = \
 	src/MCHWindow.m \
 	src/MCHHeadView.m \
 	src/MCHChatPanelView.m \
+	src/MCHSceneHostView.m \
 	src/MCHPreferences.m
 
 BubblePop_CFLAGS = -fobjc-arc -Isrc -Wno-deprecated-declarations -Wno-error
-BubblePop_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore UserNotifications
+BubblePop_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore UserNotifications Contacts
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 

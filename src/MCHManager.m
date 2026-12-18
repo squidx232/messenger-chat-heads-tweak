@@ -2,6 +2,7 @@
 #import "MCHWindow.h"
 #import "MCHPreferences.h"
 #import <objc/runtime.h>
+#import <Contacts/Contacts.h>
 
 static NSString * const kMCHHistorySuiteName = @"com.mch.messengerchatheads.history";
 static NSString * const kMCHDebugSuiteName   = @"com.mch.bubblepop.debug";
@@ -339,21 +340,52 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
     }
 }
 
-- (NSString *)threadIdentifierForRequest:(NCNotificationRequest *)request {
-    if (request.threadIdentifier.length > 0) {
-        return request.threadIdentifier;
+- (NSString *)cleanSenderName:(NSString *)raw {
+    NSString *s = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (s.length >= 2 && [s hasPrefix:@"["] && [s hasSuffix:@"]"]) {
+        s = [[s substringWithRange:NSMakeRange(1, s.length - 2)] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     }
-    NSDictionary *userInfo = request.context[@"userInfo"];
-    if ([userInfo isKindOfClass:[NSDictionary class]]) {
-        id tid = userInfo[@"tid"] ?: userInfo[@"thread_id"] ?: userInfo[@"uid"];
-        if (tid) {
-            return [NSString stringWithFormat:@"%@", tid];
+    return s.length > 0 ? s : @"Messenger";
+}
+
+- (NSString *)threadIdentifierForRequest:(NCNotificationRequest *)request {
+    NSString *tid = nil;
+    if (request.threadIdentifier.length > 0) {
+        tid = request.threadIdentifier;
+    } else {
+        NSDictionary *userInfo = request.context[@"userInfo"];
+        if ([userInfo isKindOfClass:[NSDictionary class]]) {
+            id raw = userInfo[@"tid"] ?: userInfo[@"thread_id"] ?: userInfo[@"uid"];
+            if (raw) tid = [NSString stringWithFormat:@"%@", raw];
         }
     }
-    if (request.content.title.length > 0) {
-        return request.content.title;
+    if ([tid hasPrefix:@"bg-"] && tid.length > 3) {
+        tid = [tid substringFromIndex:3];
     }
+    if (tid.length > 0) return tid;
+    if (request.content.title.length > 0) return [self cleanSenderName:request.content.title];
     return request.notificationIdentifier ?: @"messenger-default";
+}
+
+- (UIImage *)lookupContactAvatarForName:(NSString *)name {
+    if (name.length < 2) return nil;
+    @try {
+        if ([CNContactStore authorizationStatusForEntityType:CNEntityTypeContacts] != CNAuthorizationStatusAuthorized) {
+            return nil;
+        }
+        CNContactStore *store = [[CNContactStore alloc] init];
+        NSPredicate *pred = [CNContact predicateForContactsMatchingName:name];
+        NSArray<CNContact *> *matches = [store unifiedContactsMatchingPredicate:pred
+                                                                    keysToFetch:@[CNContactThumbnailImageDataKey, CNContactImageDataAvailableKey]
+                                                                          error:nil];
+        for (CNContact *c in matches) {
+            if (c.imageDataAvailable && c.thumbnailImageData.length > 0) {
+                UIImage *img = [UIImage imageWithData:c.thumbnailImageData];
+                if (img && img.size.width > 10) return img;
+            }
+        }
+    } @catch (__unused NSException *e) {}
+    return nil;
 }
 
 - (UIImage *)extractAvatarFromRequest:(NCNotificationRequest *)request
@@ -432,7 +464,15 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
         }
     }
 
-    // 5. Fallback to clean colored monogram (NEVER use the static Messenger app icon!)
+    // 5. iOS Contacts photo match (when authorized)
+    UIImage *contactImg = [self lookupContactAvatarForName:senderName];
+    if (contactImg) {
+        if (outIsReal) *outIsReal = YES;
+        if (outSource) *outSource = @"CNContactStore";
+        return contactImg;
+    }
+
+    // 6. Fallback to clean colored monogram (NEVER use the static Messenger app icon!)
     return [self fallbackAvatarForName:senderName];
 }
 
@@ -490,12 +530,21 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
 
 - (void)handleNotificationRequest:(NCNotificationRequest *)request
                    fromDispatcher:(NCNotificationDispatcher *)dispatcher {
-    if (![[MCHPreferences sharedPreferences] enabled]) {
+    MCHPreferences *prefs = [MCHPreferences sharedPreferences];
+    if (!prefs.enabled) {
         return;
     }
 
+    NSString *rawTid = request.threadIdentifier ?: @"";
+    NSString *sender = [self cleanSenderName:request.content.title];
+    if (prefs.ignoreNonMessageAlerts) {
+        if ([rawTid hasPrefix:@"req-"] || [sender.lowercaseString isEqualToString:@"friend request"]) {
+            return;
+        }
+    }
+
     NSString *threadId = [self threadIdentifierForRequest:request];
-    NSString *sender = request.content.title.length > 0 ? request.content.title : @"Messenger";
+    BOOL isBgUpdate = [rawTid hasPrefix:@"bg-"];
     NSString *messageText = request.content.message.length > 0 ? request.content.message : @"New message";
     if (request.content.subtitle.length > 0) {
         messageText = [NSString stringWithFormat:@"%@: %@", request.content.subtitle, messageText];
@@ -543,8 +592,12 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
             [self tryAsyncAvatarFetchForRequest:request thread:existing];
         }
 
-        existing.latestRequest = request;
-        existing.dispatcher = dispatcher;
+        // Never let a silent bg- update (0 actions) overwrite a replyable notification request
+        NSArray<NCNotificationAction *> *newActions = MCHFlattenActions(request.supplementaryActions);
+        if (!existing.latestRequest || !isBgUpdate || newActions.count > 0) {
+            existing.latestRequest = request;
+            existing.dispatcher = dispatcher;
+        }
 
         // Avoid duplicating identical messages from modifyNotificationWithRequest:
         MCHMessageEntry *last = existing.messages.lastObject;
@@ -602,23 +655,22 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
 
 - (void)sendReply:(NSString *)text
         forThread:(MCHThreadItem *)thread
-       completion:(void (^)(BOOL success))completion {
+       completion:(void (^)(BOOL success, NSString *errorMessage))completion {
     NSString *trimmed = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (trimmed.length == 0 || !thread) {
-        if (completion) completion(NO);
+        if (completion) completion(NO, nil);
         return;
     }
 
     // Handle test bubble cleanly
     if ([thread.threadId isEqualToString:@"mch-test-thread"]) {
         [self appendLocalMessage:trimmed isFromMe:YES toThread:thread];
-        if (completion) completion(YES);
+        if (completion) completion(YES, nil);
         return;
     }
 
     if (!thread.latestRequest) {
-        [self appendLocalMessage:@"No active notification for quick reply — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
-        if (completion) completion(NO);
+        if (completion) completion(NO, @"No active reply token — switch to Live or tap Open");
         return;
     }
 
@@ -636,8 +688,7 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
         }
 
         if (!replyAction) {
-            [self appendLocalMessage:@"Quick reply unavailable for this message — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
-            if (completion) completion(NO);
+            if (completion) completion(NO, @"Quick reply used up — switch to Live to keep texting!");
             return;
         }
 
@@ -657,10 +708,10 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (success) {
                         [self appendLocalMessage:trimmed isFromMe:YES toThread:thread];
+                        if (completion) completion(YES, nil);
                     } else {
-                        [self appendLocalMessage:@"Reply could not be sent — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
+                        if (completion) completion(NO, @"iOS allows 1 quick reply per push — tap Live for unlimited chat!");
                     }
-                    if (completion) completion(success);
                 });
             }];
             return;
@@ -677,22 +728,29 @@ static NSURL *MCHFindAvatarURLInDict(id obj, NSInteger depth) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (success) {
                         [self appendLocalMessage:trimmed isFromMe:YES toThread:thread];
+                        if (completion) completion(YES, nil);
                     } else {
-                        [self appendLocalMessage:@"Reply could not be sent — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
+                        if (completion) completion(NO, @"iOS allows 1 quick reply per push — tap Live for unlimited chat!");
                     }
-                    if (completion) completion(success);
                 });
             }];
             return;
         }
 
-        [self appendLocalMessage:@"Quick reply runner unavailable — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
-        if (completion) completion(NO);
+        if (completion) completion(NO, @"Reply runner unavailable — tap Live or Open");
     } @catch (NSException *ex) {
         NSLog(@"[MCH] Exception during sendReply: %@", ex);
-        [self appendLocalMessage:@"Quick reply failed safely — tap Open to reply in Messenger." isFromMe:NO toThread:thread];
-        if (completion) completion(NO);
+        if (completion) completion(NO, @"Quick reply failed — tap Live or Open");
     }
+}
+
+- (NSURL *)deepLinkURLForThread:(MCHThreadItem *)thread {
+    if (!thread) return nil;
+    NSURL *url = thread.latestRequest.defaultAction.launchURL;
+    if (url) return url;
+    if (thread.threadId.length == 0 || [thread.threadId isEqualToString:@"mch-test-thread"]) return nil;
+    NSString *encodedId = [thread.threadId stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLPathAllowedCharacterSet]];
+    return [NSURL URLWithString:[NSString stringWithFormat:@"fb-messenger://user-thread/%@", encodedId ?: @""]];
 }
 
 - (void)openThreadInMessenger:(MCHThreadItem *)thread {

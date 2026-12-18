@@ -1,14 +1,21 @@
 #import "MCHChatPanelView.h"
 #import "MCHManager.h"
+#import "MCHSceneHostView.h"
 
 @interface MCHChatPanelView () <UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate>
 @property (nonatomic, strong) MCHThreadItem *thread;
+@property (nonatomic, assign) BOOL liveMode;
+@property (nonatomic, strong) NSURL *currentDeepLinkURL;
 @property (nonatomic, strong) UIVisualEffectView *blurView;
 @property (nonatomic, strong) UIImageView *headerAvatar;
 @property (nonatomic, strong) UILabel *headerTitle;
+@property (nonatomic, strong) UIButton *modeButton;
+@property (nonatomic, strong) UIView *quickContainer;
 @property (nonatomic, strong) UITableView *tableView;
+@property (nonatomic, strong) UILabel *statusBanner;
 @property (nonatomic, strong) UITextField *inputField;
 @property (nonatomic, strong) UIButton *sendButton;
+@property (nonatomic, strong) MCHSceneHostView *sceneHost;
 @end
 
 @implementation MCHChatPanelView
@@ -51,17 +58,28 @@
     _headerAvatar.contentMode = UIViewContentModeScaleAspectFill;
     [header addSubview:_headerAvatar];
 
-    _headerTitle = [[UILabel alloc] initWithFrame:CGRectMake(54, 10, width - 170, 34)];
-    _headerTitle.font = [UIFont systemFontOfSize:16 weight:UIFontWeightSemibold];
+    _headerTitle = [[UILabel alloc] initWithFrame:CGRectMake(54, 10, width - 224, 34)];
+    _headerTitle.font = [UIFont systemFontOfSize:15 weight:UIFontWeightSemibold];
     _headerTitle.textColor = [UIColor labelColor];
     _headerTitle.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     [header addSubview:_headerTitle];
 
+    _modeButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    _modeButton.frame = CGRectMake(width - 166, 12, 56, 30);
+    _modeButton.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
+    [_modeButton setTitle:@"Quick" forState:UIControlStateNormal];
+    _modeButton.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    _modeButton.backgroundColor = [UIColor secondarySystemFillColor];
+    [_modeButton setTitleColor:[UIColor labelColor] forState:UIControlStateNormal];
+    _modeButton.layer.cornerRadius = 15.0;
+    [_modeButton addTarget:self action:@selector(handleModeToggle) forControlEvents:UIControlEventTouchUpInside];
+    [header addSubview:_modeButton];
+
     UIButton *openBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    openBtn.frame = CGRectMake(width - 110, 12, 62, 30);
+    openBtn.frame = CGRectMake(width - 104, 12, 58, 30);
     openBtn.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
     [openBtn setTitle:@"Open" forState:UIControlStateNormal];
-    openBtn.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+    openBtn.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
     openBtn.backgroundColor = [UIColor colorWithRed:0.0 green:0.52 blue:1.0 alpha:0.14];
     [openBtn setTitleColor:[UIColor colorWithRed:0.0 green:0.52 blue:1.0 alpha:1.0] forState:UIControlStateNormal];
     openBtn.layer.cornerRadius = 15.0;
@@ -82,11 +100,23 @@
     divider.autoresizingMask = UIViewAutoresizingFlexibleWidth;
     [header addSubview:divider];
 
-    // Composer bar
+    // Live Messenger scene container
+    _sceneHost = [[MCHSceneHostView alloc] initWithFrame:CGRectMake(0, 54, width, height - 54)];
+    _sceneHost.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    _sceneHost.hidden = YES;
+    [content addSubview:_sceneHost];
+
+    // Quick reply container
+    _quickContainer = [[UIView alloc] initWithFrame:CGRectMake(0, 54, width, height - 54)];
+    _quickContainer.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [content addSubview:_quickContainer];
+
+    CGFloat qH = _quickContainer.bounds.size.height;
     CGFloat composerHeight = 52.0;
-    UIView *composer = [[UIView alloc] initWithFrame:CGRectMake(0, height - composerHeight, width, composerHeight)];
+
+    UIView *composer = [[UIView alloc] initWithFrame:CGRectMake(0, qH - composerHeight, width, composerHeight)];
     composer.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
-    [content addSubview:composer];
+    [_quickContainer addSubview:composer];
 
     UIView *composerDivider = [[UIView alloc] initWithFrame:CGRectMake(0, 0, width, 0.5)];
     composerDivider.backgroundColor = [UIColor separatorColor];
@@ -116,8 +146,20 @@
     [_sendButton addTarget:self action:@selector(handleSendTapped) forControlEvents:UIControlEventTouchUpInside];
     [composer addSubview:_sendButton];
 
+    // Transient status pill (replaces polluting message history with errors)
+    _statusBanner = [[UILabel alloc] initWithFrame:CGRectMake(12, qH - composerHeight - 32, width - 24, 26)];
+    _statusBanner.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleTopMargin;
+    _statusBanner.backgroundColor = [[UIColor systemOrangeColor] colorWithAlphaComponent:0.92];
+    _statusBanner.textColor = [UIColor whiteColor];
+    _statusBanner.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
+    _statusBanner.textAlignment = NSTextAlignmentCenter;
+    _statusBanner.layer.cornerRadius = 13.0;
+    _statusBanner.clipsToBounds = YES;
+    _statusBanner.alpha = 0.0;
+    [_quickContainer addSubview:_statusBanner];
+
     // Messages table
-    _tableView = [[UITableView alloc] initWithFrame:CGRectMake(0, 54, width, height - 54 - composerHeight) style:UITableViewStylePlain];
+    _tableView = [[UITableView alloc] initWithFrame:CGRectMake(0, 0, width, qH - composerHeight) style:UITableViewStylePlain];
     _tableView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     _tableView.backgroundColor = [UIColor clearColor];
     _tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
@@ -125,14 +167,60 @@
     _tableView.delegate = self;
     _tableView.allowsSelection = NO;
     _tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeInteractive;
-    [content addSubview:_tableView];
+    [_quickContainer insertSubview:_tableView belowSubview:_statusBanner];
 }
 
-- (void)configureWithThread:(MCHThreadItem *)thread {
+- (void)configureWithThread:(MCHThreadItem *)thread liveMode:(BOOL)liveMode deepLinkURL:(NSURL *)url {
     self.thread = thread;
+    self.currentDeepLinkURL = url;
     self.headerAvatar.image = thread.avatar;
     self.headerTitle.text = thread.senderName ?: @"Messenger";
     [self reloadMessages];
+    [self applyMode:liveMode];
+}
+
+- (void)applyMode:(BOOL)live {
+    self.liveMode = live;
+    if (live) {
+        [self.inputField resignFirstResponder];
+        [self.modeButton setTitle:@"Quick" forState:UIControlStateNormal];
+        self.quickContainer.hidden = YES;
+        self.sceneHost.hidden = NO;
+        BOOL isTest = [self.thread.threadId isEqualToString:@"mch-test-thread"];
+        [self.sceneHost startHostingBundleID:@"com.facebook.Messenger"
+                                     openURL:isTest ? nil : self.currentDeepLinkURL];
+    } else {
+        [self.sceneHost stopHostingAndRestoreFullscreen:NO];
+        [self.modeButton setTitle:@"Live" forState:UIControlStateNormal];
+        self.sceneHost.hidden = YES;
+        self.quickContainer.hidden = NO;
+        [self reloadMessages];
+    }
+    if (self.onModeChanged) {
+        self.onModeChanged(live);
+    }
+}
+
+- (void)handleModeToggle {
+    [self applyMode:!self.liveMode];
+}
+
+- (void)teardownLiveHost:(BOOL)openFullscreen {
+    [self.sceneHost stopHostingAndRestoreFullscreen:openFullscreen];
+}
+
+- (void)showStatusBanner:(NSString *)message {
+    self.statusBanner.text = message;
+    [UIView animateWithDuration:0.2 animations:^{
+        self.statusBanner.alpha = 1.0;
+    }];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if ([self.statusBanner.text isEqualToString:message]) {
+            [UIView animateWithDuration:0.25 animations:^{
+                self.statusBanner.alpha = 0.0;
+            }];
+        }
+    });
 }
 
 - (void)reloadMessages {
@@ -145,11 +233,14 @@
 }
 
 - (void)focusInput {
-    [self.inputField becomeFirstResponder];
+    if (!self.liveMode) {
+        [self.inputField becomeFirstResponder];
+    }
 }
 
 - (void)handleCloseTapped {
     [self.inputField resignFirstResponder];
+    [self.sceneHost stopHostingAndRestoreFullscreen:NO];
     if (self.onClose) {
         self.onClose();
     }
@@ -157,6 +248,7 @@
 
 - (void)handleOpenTapped {
     [self.inputField resignFirstResponder];
+    [self.sceneHost stopHostingAndRestoreFullscreen:YES];
     if (self.onOpenInMessenger && self.thread) {
         self.onOpenInMessenger(self.thread);
     }
