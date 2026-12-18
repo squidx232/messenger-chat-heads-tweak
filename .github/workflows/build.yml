@@ -27,7 +27,7 @@ jobs:
         env:
           THEOS: ${{ env.HOME }}/theos
         run: |
-          make package FINALPACKAGE=1
+          make package FINALPACKAGE=1 messages=yes
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4

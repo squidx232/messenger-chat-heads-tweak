@@ -1,4 +1,3 @@
-THEOS_PACKAGE_SCHEME = roothide
 TARGET := iphone:clang:16.5:16.0
 ARCHS = arm64 arm64e
 
@@ -16,7 +15,7 @@ MessengerChatHeads_FILES = \
 	src/MCHChatPanelView.m \
 	src/MCHPreferences.m
 
-MessengerChatHeads_CFLAGS = -fobjc-arc -Isrc -Wno-deprecated-declarations
+MessengerChatHeads_CFLAGS = -fobjc-arc -Isrc -Wno-deprecated-declarations -Wno-error
 MessengerChatHeads_FRAMEWORKS = UIKit Foundation CoreGraphics QuartzCore UserNotifications
 
 include $(THEOS_MAKE_PATH)/tweak.mk
