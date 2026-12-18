@@ -374,27 +374,48 @@
 
 - (instancetype)initWithActiveScene {
     UIWindowScene *activeScene = nil;
-    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-        if ([scene isKindOfClass:[UIWindowScene class]]) {
-            UIWindowScene *ws = (UIWindowScene *)scene;
-            if (ws.activationState == UISceneActivationStateForegroundActive) {
-                activeScene = ws;
+
+    // In SpringBoard on iOS 16, picking the windowScene from an existing visible main-screen window
+    // avoids attaching to non-display scenes (e.g. SystemAperture or background scenes).
+    for (UIWindow *win in [UIApplication sharedApplication].windows) {
+        if (win.windowScene && win.screen == [UIScreen mainScreen] && !win.hidden && win.bounds.size.width > 100) {
+            NSString *cls = NSStringFromClass([win class]);
+            if ([cls containsString:@"HomeScreen"] || [cls containsString:@"Main"] || [cls containsString:@"Wallpaper"]) {
+                activeScene = win.windowScene;
                 break;
             }
             if (!activeScene) {
-                activeScene = ws;
+                activeScene = win.windowScene;
             }
         }
     }
 
+    if (!activeScene) {
+        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+            if ([scene isKindOfClass:[UIWindowScene class]]) {
+                UIWindowScene *ws = (UIWindowScene *)scene;
+                if (ws.screen == [UIScreen mainScreen] && ws.activationState == UISceneActivationStateForegroundActive) {
+                    activeScene = ws;
+                    break;
+                }
+                if (!activeScene && ws.screen == [UIScreen mainScreen]) {
+                    activeScene = ws;
+                }
+            }
+        }
+    }
+
+    NSLog(@"[MCH] initWithActiveScene selected scene: %@ (connectedScenes=%lu)", activeScene, (unsigned long)[UIApplication sharedApplication].connectedScenes.count);
+
     if (activeScene) {
         self = [super initWithWindowScene:activeScene];
+        self.frame = activeScene.coordinateSpace.bounds;
     } else {
         self = [super initWithFrame:[UIScreen mainScreen].bounds];
     }
 
     if (self) {
-        self.windowLevel = UIWindowLevelStatusBar + 120.0;
+        self.windowLevel = UIWindowLevelAlert + 50.0;
         self.backgroundColor = [UIColor clearColor];
         self.clipsToBounds = NO;
 

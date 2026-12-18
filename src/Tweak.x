@@ -22,12 +22,14 @@ static void MCHTestHeadCallback(CFNotificationCenterRef center,
                                 CFStringRef name,
                                 const void *object,
                                 CFDictionaryRef userInfo) {
+    NSLog(@"[MCH] Received TestHead Darwin notification!");
     [[MCHManager sharedManager] spawnTestThread];
 }
 
 %hook NCNotificationDispatcher
 
 - (void)postNotificationWithRequest:(NCNotificationRequest *)request {
+    NSLog(@"[MCH] postNotificationWithRequest section=%@", request.sectionIdentifier);
     if ([request.sectionIdentifier isEqualToString:kMessengerBundleID]) {
         [[MCHManager sharedManager] handleNotificationRequest:request fromDispatcher:self];
 
@@ -57,6 +59,7 @@ static void MCHTestHeadCallback(CFNotificationCenterRef center,
 %end
 
 %ctor {
+    NSLog(@"[MCH] MessengerChatHeads loaded in process: %@", [NSProcessInfo processInfo].processName);
     CFNotificationCenterAddObserver(
         CFNotificationCenterGetDarwinNotifyCenter(),
         NULL,
