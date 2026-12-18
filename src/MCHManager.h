@@ -12,6 +12,7 @@
 @property (nonatomic, copy) NSString *threadId;
 @property (nonatomic, copy) NSString *senderName;
 @property (nonatomic, strong) UIImage *avatar;
+@property (nonatomic, assign) BOOL hasRealAvatar;
 @property (nonatomic, assign) NSInteger unreadCount;
 @property (nonatomic, strong) NSMutableArray<MCHMessageEntry *> *messages;
 @property (nonatomic, strong) NCNotificationRequest *latestRequest;

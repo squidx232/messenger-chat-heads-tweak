@@ -59,6 +59,15 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.1.1",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- **Fixed Quick Reply Safe Mode crash** (`supplementaryActions` is an `NSDictionary` on iOS 16, now flattened safely and executed via `actionRunner` with `@try/@catch` guards)\n- **Fixed sender avatars**: extracts real profile photos from iOS 16 `communicationContext`, attachments, `icons`, and payload URLs (no longer falls back to the static Messenger app icon)\n- **Added persistent message history** across resprings with duplicate-update filtering\n- Added notification structure debug snapshot for diagnostics"
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.1.0",
           "useBoldText": true
         },
